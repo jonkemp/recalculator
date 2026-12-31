@@ -1,63 +1,23 @@
-# recalculator
+# Recalculator
 
-This is an example app built with React and Redux.
+Recalculator previews arithmetic as you type. Submit an expression to save it, then reuse a previous expression or result from history.
 
-## React + TypeScript + Vite
+## Development
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Use Node 24 and run `npm ci` followed by `npm run dev`. Run `npm test` for Vitest and React Testing Library, `npm run lint` for ESLint, and `npm run build` to typecheck the app and tests and create the production bundle.
 
-Currently, two official plugins are available:
+## Expressions and history
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+The evaluator accepts decimal numbers, scientific notation, parentheses, unary signs, and the operators `+`, `-`, `*`, `/`, `%` (remainder) and `**` (power). Powers associate right to left. Use `(-2)**2` to square a negative number. Inputs are limited to 1,024 characters and 64 nested parsing steps. Incomplete expressions, JavaScript code and non-finite results cannot be submitted.
 
-## Expanding the ESLint configuration
+History uses the existing `recalculatorState` localStorage key. On load, the calculator recomputes the preview from the draft. If stored data is malformed, it shows recoverable entries and leaves the original data untouched. Changes then last only for the current session. A storage warning also appears if browser writes fail.
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+## State and events
 
-- Configure the top-level `parserOptions` property like this:
+`App` owns one `useCalculator` instance. Its reducer handles editing, saving and deleting. The form and list receive their data and commands directly through props. Overhead’s typed provider shares the calculator’s event bus through React Context. Calculator state stays in the reducer.
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
-```
+Submitting a valid calculation or selecting **Use Result** or **Use Expression** publishes `input:focus`. The form subscribes and focuses its own input. The React hooks expose only focus requests. Use `onSaved` for saved calculations so listener errors stay isolated.
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+Each calculator owns an Overhead core bus. The hook returns `onSaved(listener)`, which returns an unsubscribe function. The listener receives a frozen snapshot of the accepted calculation. The event runs after dispatch, before React necessarily commits the render or persists history. Read the snapshot for the submitted values. Listener errors are logged individually. Unmounting clears subscriptions.
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
-
-### How to use this
-
-  * Clone the repo: `git clone https://github.com/jonkemp/recalculator my-new-project`
-  * Install the dependencies: `cd my-new-project && yarn`
-  * Start dev server: `yarn start`
-  * Open browser to: [http://localhost:3000/](http://localhost:3000/)
-
-
+The calculator has no built-in plugins. Its state, preview and persistence work without subscribers.
