@@ -7,6 +7,13 @@ updates:
       day: monday
     open-pull-requests-limit: 3
     groups:
+      # Resolve companion packages together before the catch-all group.
+      eslint:
+        patterns: ['eslint', '@eslint/js', 'eslint-plugin-*', 'typescript-eslint']
+      vite:
+        patterns: ['vite', '@vitejs/plugin-react']
+      vitest:
+        patterns: ['vitest', '@vitest/coverage-v8']
       npm-minor-and-patch:
         patterns: ['*']
         update-types: [minor, patch]

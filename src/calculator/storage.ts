@@ -44,14 +44,17 @@ export function load() {
     return { state: empty, available: false };
 }
 
-export function persist(state: CalculatorState, result: number | null) {
+export function persist(
+    state: CalculatorState,
+    result: number | null,
+    onFailure: () => void
+) {
     try {
         localStorage.setItem(
             key,
             JSON.stringify({ ...state, lastResult: result ?? 0 })
         );
-        return true;
     } catch {
-        return false;
+        onFailure();
     }
 }

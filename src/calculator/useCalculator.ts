@@ -14,8 +14,9 @@ export function useCalculator() {
     const result = evaluate(expression);
 
     useEffect(() => {
-        if (available && state !== initial.state && !persist(state, result))
-            setAvailable(false);
+        if (available && state !== initial.state) {
+            persist(state, result, () => setAvailable(false));
+        }
     }, [state, result, initial, available]);
 
     function save() {

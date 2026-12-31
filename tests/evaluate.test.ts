@@ -12,6 +12,8 @@ it.each([
     ['1e-3 * 1000', 1],
     ['(-2)**2', 4],
     ['1.', 1],
+    ['+3 * +2', 6],
+    ['('.repeat(64) + '1' + ')'.repeat(64), 1],
 ] as const)('evaluates %s', (input, value) =>
     expect(evaluate(input)).toBe(value)
 );
@@ -35,5 +37,6 @@ it.each([
     '3/*4*/',
     '0x10',
     '2**1024',
+    '('.repeat(65) + '1' + ')'.repeat(65),
     '-'.repeat(5000) + '1',
 ])('rejects invalid input %#', (text) => expect(evaluate(text)).toBeNull());
