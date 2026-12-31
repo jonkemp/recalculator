@@ -24,6 +24,7 @@ export function useCalculator() {
         const entry = { id, expression, result };
         dispatch({ type: 'save', entry });
         events.saved(entry);
+        events.bus.publish('input:focus');
     }
 
     return {
@@ -32,6 +33,7 @@ export function useCalculator() {
         result,
         available,
         save,
+        bus: events.bus,
         onSaved: events.onSaved,
         edit: (expression: string) => dispatch({ type: 'edit', expression }),
         remove: (id: number) => dispatch({ type: 'remove', id }),

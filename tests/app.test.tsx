@@ -134,3 +134,32 @@ it('keeps valid history visible when legacy records include a non-finite result'
     edit('9');
     expect(localStorage.getItem('recalculatorState')).toBe(raw);
 });
+
+it('returns focus to the expression after submit and either history action', () => {
+    mount();
+    edit('3*9');
+    for (const [name, value] of [
+        ['Submit', ''],
+        ['Use Result', '27'],
+        ['Use Expression', '3*9'],
+    ]) {
+        const button = screen.getByRole('button', { name });
+        button.focus();
+        fireEvent.click(button);
+        expect(document.activeElement).toBe(input());
+        expect(input().value).toBe(value);
+    }
+});
+
+it('keeps focus requests inside the originating calculator', () => {
+    const first = mount();
+    const second = mount();
+    const a = within(first.container);
+    const field = a.getByRole('textbox');
+    const other = within(second.container).getByRole('textbox');
+    fireEvent.change(field, { target: { value: '7+1' } });
+    fireEvent.click(a.getByText('Submit'));
+    other.focus();
+    fireEvent.click(a.getByText('Use Expression'));
+    expect(document.activeElement).toBe(field);
+});

@@ -14,7 +14,9 @@ History uses the existing `recalculatorState` localStorage key. On load, the cal
 
 ## State and events
 
-`App` owns one `useCalculator` instance. Its reducer handles editing, saving and deleting. The form and list receive their data and commands directly through props. No React Context or global store is required.
+`App` owns one `useCalculator` instance. Its reducer handles editing, saving and deleting. The form and list receive their data and commands directly through props. Overhead’s typed provider shares the calculator’s event bus through React Context. Calculator state stays in the reducer.
+
+Submitting a valid calculation or selecting **Use Result** or **Use Expression** publishes `input:focus`. The form subscribes and focuses its own input. The React hooks expose only focus requests. Use `onSaved` for saved calculations so listener errors stay isolated.
 
 Each calculator owns an Overhead core bus. The hook returns `onSaved(listener)`, which returns an unsubscribe function. The listener receives a frozen snapshot of the accepted calculation. The event runs after dispatch, before React necessarily commits the render or persists history. Read the snapshot for the submitted values. Listener errors are logged individually. Unmounting clears subscriptions.
 

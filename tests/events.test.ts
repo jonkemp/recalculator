@@ -67,3 +67,18 @@ it('does not allow an observer to mutate saved items', () => {
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(entries[0]).not.toBe(result.current.items[0]);
 });
+
+it('requests focus only for accepted calculations and cleans up on unmount', () => {
+    const { result, unmount } = renderHook(useCalculator);
+    const { bus } = result.current;
+    const focus = vi.fn();
+    bus.subscribe('input:focus', focus);
+    act(() => result.current.edit('2+'));
+    act(() => result.current.save());
+    expect(focus).not.toHaveBeenCalled();
+    act(() => result.current.edit('2+2'));
+    act(() => result.current.save());
+    expect(focus).toHaveBeenCalledTimes(1);
+    unmount();
+    expect(bus.size('input:focus')).toBe(0);
+});

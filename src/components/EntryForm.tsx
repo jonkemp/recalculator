@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { useFocusRequest } from '../calculator/events';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 interface Props {
@@ -7,6 +9,9 @@ interface Props {
     save: () => void;
 }
 export default function EntryForm({ expression, result, edit, save }: Props) {
+    const input = useRef<HTMLInputElement>(null);
+    useFocusRequest(() => input.current?.focus());
+
     const invalid = result === null && expression.trim() !== '';
     return (
         <div className="mb-3">
@@ -30,6 +35,7 @@ export default function EntryForm({ expression, result, edit, save }: Props) {
             >
                 <div className="mr-sm-2 mb-2">
                     <Input
+                        ref={input}
                         aria-label="Expression"
                         aria-invalid={invalid}
                         aria-describedby={
