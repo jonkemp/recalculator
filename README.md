@@ -10,8 +10,14 @@ Use Node 24 and run `npm ci` followed by `npm run dev`. Run `npm test` for Vites
 
 GitHub Actions runs two checks on pull requests and pushes to `master`. You can also run CI manually from the Actions tab.
 
-- `verify` installs locked dependencies, runs ESLint and the tests, then typechecks and builds the app.
+- `verify` installs locked dependencies, requires warning-free ESLint and runs the tests with coverage, then typechecks and builds the app.
 - `dependency-audit` runs `npm audit --include=dev --audit-level=high` against the lockfile. It reports all severities and fails on high or critical findings, including development dependencies.
+
+### Coverage
+
+Run `npm run test:coverage` to check all TypeScript and TSX sources under `src/`. Vitest reports totals in the terminal and writes a browsable report to `coverage/index.html`. CI requires 100% line and function coverage, 99% statement coverage and 98% branch coverage across the app.
+
+Dependabot groups ESLint, Vite and Vitest with their companion packages. Keep Vitest and its V8 coverage provider on matching versions.
 
 ## Expressions and history
 
