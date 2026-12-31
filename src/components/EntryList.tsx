@@ -1,35 +1,22 @@
-import { useSelector, useDispatch } from 'react-redux';
-import { removeEntry, updateExpression } from '../utils/calculatorSlice';
 import Entry from './Entry';
-import { RootState } from '../main';
-
-const EntryList: React.FC = () => {
-  const items = useSelector((state: RootState) => state.items);
-  const dispatch = useDispatch();
-
-  return (
-    <div className="row">
-      <div className="col">
+import type { Item } from '../types';
+interface Props {
+    items: Item[];
+    edit: (value: string) => void;
+    remove: (id: number) => void;
+}
+export default function EntryList({ items, edit, remove }: Props) {
+    return (
         <ul className="list-group">
-          {items?.map((item, index) => {
-            return (
-              <Entry
-                key={item.id}
-                {...item}
-                remove={() => dispatch(removeEntry(index))}
-                updateResult={() =>
-                  dispatch(updateExpression(String(item.result)))
-                }
-                updateExpression={() =>
-                  dispatch(updateExpression(item.expression))
-                }
-              />
-            );
-          })}
+            {items.map((item) => (
+                <Entry
+                    key={item.id}
+                    {...item}
+                    remove={() => remove(item.id)}
+                    updateResult={() => edit(String(item.result))}
+                    updateExpression={() => edit(item.expression)}
+                />
+            ))}
         </ul>
-      </div>
-    </div>
-  );
-};
-
-export default EntryList;
+    );
+}
