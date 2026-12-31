@@ -6,6 +6,13 @@ Recalculator previews arithmetic as you type. Submit an expression to save it, t
 
 Use Node 24 and run `npm ci` followed by `npm run dev`. Run `npm test` for Vitest and React Testing Library, `npm run lint` for ESLint, and `npm run build` to typecheck the app and tests and create the production bundle.
 
+## Continuous integration
+
+GitHub Actions runs two checks on pull requests and pushes to `master`. You can also run CI manually from the Actions tab.
+
+- `verify` installs locked dependencies, runs ESLint and the tests, then typechecks and builds the app.
+- `dependency-audit` runs `npm audit --include=dev --audit-level=high` against the lockfile. It reports all severities and fails on high or critical findings, including development dependencies.
+
 ## Expressions and history
 
 The evaluator accepts decimal numbers, scientific notation, parentheses, unary signs, and the operators `+`, `-`, `*`, `/`, `%` (remainder) and `**` (power). Powers associate right to left. Use `(-2)**2` to square a negative number. Inputs are limited to 1,024 characters and 64 nested parsing steps. Incomplete expressions, JavaScript code and non-finite results cannot be submitted.
