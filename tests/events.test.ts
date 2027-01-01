@@ -56,6 +56,36 @@ it('preserves history and delivers to later listeners after failures', async () 
     ).toBe(42);
 });
 
+it('reports a pending rejection once after unsubscribing without interrupting focus', async () => {
+    const { result } = renderHook(useCalculator);
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const failure = new Error('delayed failure');
+    let reject!: (error: Error) => void;
+    const pending = new Promise<void>((_, fail) => {
+        reject = fail;
+    });
+    const listener = vi.fn(() => pending);
+    const focus = vi.fn();
+    result.current.bus.subscribe('input:focus', focus);
+    const off = result.current.onSaved(listener);
+
+    act(() => result.current.edit('4'));
+    act(() => result.current.save());
+    off();
+    act(() => result.current.edit('5'));
+    act(() => result.current.save());
+
+    expect(focus).toHaveBeenCalledTimes(2);
+    expect(listener).toHaveBeenCalledOnce();
+    expect(log).not.toHaveBeenCalled();
+    reject(failure);
+    await Promise.resolve();
+    expect(log).toHaveBeenCalledExactlyOnceWith(
+        'Calculation listener failed',
+        failure
+    );
+});
+
 it('does not allow an observer to mutate saved items', () => {
     const { result } = renderHook(useCalculator);
     const entries: unknown[] = [];

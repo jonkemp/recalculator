@@ -31,6 +31,8 @@ History uses the existing `recalculatorState` localStorage key. On load, the cal
 
 Submitting a valid calculation or selecting **Use Result** or **Use Expression** publishes `input:focus`. The form subscribes and focuses its own input. The React hooks expose only focus requests. Use `onSaved` for saved calculations so listener errors stay isolated.
 
-Each calculator owns an Overhead core bus. The hook returns `onSaved(listener)`, which returns an unsubscribe function. The listener receives a frozen snapshot of the accepted calculation. The event runs after dispatch, before React necessarily commits the render or persists history. Read the snapshot for the submitted values. Listener errors are logged individually. Unmounting clears subscriptions.
+Each calculator owns an Overhead core bus. The hook returns `onSaved(listener)`, which returns an unsubscribe function. The listener receives a frozen snapshot of the accepted calculation. The event runs after dispatch, before React necessarily commits the render or persists history. Read the snapshot for the submitted values.
+
+`onSaved` wraps each listener with `isolate()` from `overhead-js/isolate`. If a listener throws or returns a promise that rejects, Recalculator logs the error and other listeners still run. Return the promise from asynchronous listeners so the wrapper can report failures. Unsubscribing or unmounting stops future calls. Pending work can still report errors.
 
 The calculator has no built-in plugins. Its state, preview and persistence work without subscribers.

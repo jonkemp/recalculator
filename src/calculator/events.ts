@@ -1,4 +1,5 @@
 import { createPubSub } from 'overhead-js';
+import { isolate } from 'overhead-js/isolate';
 import { createOverhead } from 'overhead-js/react';
 import type { Item } from '../types';
 
@@ -24,14 +25,12 @@ export function createCalculatorEvents() {
     return {
         bus,
         onSaved(listener: (entry: Readonly<Item>) => void) {
-            // Isolate each listener, including rejected promises, before the bus calls the next one.
-            return bus.subscribe('calculation:saved', async (entry) => {
-                try {
-                    await listener(entry);
-                } catch (error) {
+            return bus.subscribe(
+                'calculation:saved',
+                isolate(listener, (error) => {
                     console.error('Calculation listener failed', error);
-                }
-            });
+                })
+            );
         },
         saved(entry: Item) {
             bus.publish('calculation:saved', Object.freeze({ ...entry }));
